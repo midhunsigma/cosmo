@@ -1,0 +1,10 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/news", "destination": "/news.html" },
+    { "source": "/discussions", "destination": "/discussions.html" },
+    { "source": "/papers", "destination": "/papers.html" },
+    { "source": "/post/:slug", "destination": "/post.html?slug=:slug" }
+  ]
+}
