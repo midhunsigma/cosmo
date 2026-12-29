@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Owner Dashboard — Cosmo Explorer Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin.css" />
+</head>
+<body>
+  <div class="cosmos-backdrop" aria-hidden="true">
+    <div class="nebula nebula-purple"></div>
+    <div class="nebula nebula-blue"></div>
+    <div class="nebula nebula-orange"></div>
+  </div>
+
+  <header class="admin-nav">
+    <div class="container admin-nav-inner">
+      <a href="/" class="brand">
+        <span aria-hidden="true">🪐</span>
+        <span class="brand-text">COSMO EXPLORER</span>
+        <span class="owner-pill">Owner Admin</span>
+      </a>
+      <div class="nav-actions">
+        <a id="open-main-site-link" href="https://cosmoexplorer.com" target="_blank" rel="noopener" class="btn btn-glass btn-sm">View Website ↗</a>
+        <span id="admin-email-label" style="font-size:0.8rem;color:var(--text-muted);"></span>
+        <button id="logout-btn" type="button" class="btn btn-glass btn-sm">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="dashboard-main" class="container main-pad hidden">
+    <!-- Welcome Hero -->
+    <section class="welcome-hero">
+      <span class="badge badge-published">● Authenticated Owner Session</span>
+      <h1>Welcome Midhun - Cosmo Explorer Owner</h1>
+      <p class="lead">What should we build today on Cosmo Explorer?</p>
+    </section>
+
+    <!-- 3 Big Create Cards -->
+    <section class="section-block">
+      <h2 class="section-heading">What do you want to create?</h2>
+      <div class="create-grid">
+        <a href="/editor?type=news" class="create-card card-news">
+          <div class="create-card-icon" aria-hidden="true">📰</div>
+          <h3>[ + Create News ]</h3>
+          <p>Publish breaking NASA, SpaceX, ISRO, ESA, and astronomy news directly to <code>cosmoexplorer.com/news</code>.</p>
+          <span class="btn btn-primary btn-sm">+ Create News</span>
+        </a>
+
+        <a href="/editor?type=discussion" class="create-card">
+          <div class="create-card-icon" aria-hidden="true">💬</div>
+          <h3>[ + Create Discussion Post ]</h3>
+          <p>Start a deep-sky theory, telescope guide, or community discussion on <code>cosmoexplorer.com/discussions</code>.</p>
+          <span class="btn btn-primary btn-sm">+ Create Discussion Post</span>
+        </a>
+
+        <a href="/editor?type=paper" class="create-card card-paper">
+          <div class="create-card-icon" aria-hidden="true">📄</div>
+          <h3>[ + Create Research Paper Summary ]</h3>
+          <p>Break down peer-reviewed papers with authors, journal link, and PDF download on <code>cosmoexplorer.com/papers</code>.</p>
+          <span class="btn btn-primary btn-sm">+ Create Research Paper Summary</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Stats Row -->
+    <section class="stats-grid" aria-label="Content Statistics">
+      <div class="stat-card">
+        <strong id="stat-published">0</strong>
+        <span>Total Published</span>
+      </div>
+      <div class="stat-card">
+        <strong id="stat-drafts">0</strong>
+        <span>Drafts</span>
+      </div>
+      <div class="stat-card">
+        <strong id="stat-news">0</strong>
+        <span>News count</span>
+      </div>
+      <div class="stat-card">
+        <strong id="stat-discussions">0</strong>
+        <span>Discussions count</span>
+      </div>
+      <div class="stat-card">
+        <strong id="stat-papers">0</strong>
+        <span>Papers count</span>
+      </div>
+    </section>
+
+    <!-- Recent Drafts & Recent Published Posts -->
+    <section class="lists-grid">
+      <div class="panel">
+        <h2 class="section-heading">
+          <span>Recent Drafts</span>
+          <button id="refresh-posts-btn" type="button" class="btn btn-glass btn-xs">Refresh ↻</button>
+        </h2>
+        <div id="drafts-list">
+          <div class="empty-state">Loading drafts...</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="section-heading">
+          <span>Recent Published Posts</span>
+        </h2>
+        <div id="published-list">
+          <div class="empty-state">Loading published posts...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/admin-config.js"></script>
+  <script src="/admin-auth.js"></script>
+  <script src="/admin-dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Owner Login — Cosmo Explorer Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin.css" />
+</head>
+<body>
+  <div class="cosmos-backdrop" aria-hidden="true">
+    <div class="nebula nebula-purple"></div>
+    <div class="nebula nebula-blue"></div>
+    <div class="nebula nebula-orange"></div>
+  </div>
+
+  <main class="login-shell">
+    <section class="login-card">
+      <div class="brand">
+        <span aria-hidden="true">🪐</span>
+        <span class="brand-text">COSMO EXPLORER</span>
+        <span class="owner-pill">Admin</span>
+      </div>
+
+      <h1>Private Developer Login</h1>
+      <p class="login-sub">Owner access only for <strong>admin.cosmoexplorer.com</strong>. Public signup is disabled.</p>
+
+      <div id="config-warning" class="alert alert-warn hidden">
+        Supabase environment variables (<code>SUPABASE_URL</code>, <code>SUPABASE_ANON_KEY</code>, <code>ADMIN_EMAIL</code>) are not configured yet on this Vercel project. Add them in Vercel &rarr; Settings &rarr; Environment Variables and redeploy.
+      </div>
+
+      <div id="login-error" class="alert alert-error hidden" role="alert"></div>
+
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="email">Admin Email</label>
+          <input id="email" class="input" type="email" autocomplete="email" placeholder="owner@yourdomain.com" required />
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" class="input" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+        </div>
+
+        <button id="login-btn" type="submit" class="btn btn-primary btn-full btn-lg">
+          Sign In to Admin Portal
+        </button>
+      </form>
+
+      <p style="margin:18px 0 0; font-size:0.8rem; color:var(--text-muted); text-align:center;">
+        Protected by Supabase Auth &amp; Row Level Security
+      </p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/admin-config.js"></script>
+  <script src="/admin-auth.js"></script>
+  <script>
+    (async function () {
+      const form = document.getElementById("login-form");
+      const errBox = document.getElementById("login-error");
+      const warnBox = document.getElementById("config-warning");
+      const btn = document.getElementById("login-btn");
+
+      function showErr(msg) {
+        errBox.textContent = msg;
+        errBox.classList.remove("hidden");
+      }
+
+      try {
+        const { client, cfg, missingConfig } = await window.CosmoAdmin.initClient();
+        if (missingConfig) {
+          warnBox.classList.remove("hidden");
+          btn.disabled = true;
+          return;
+        }
+
+        // If already signed in as the allowed admin, go straight to dashboard
+        const { data } = await client.auth.getSession();
+        if (data?.session && window.CosmoAdmin.isAllowedAdmin(data.session.user, cfg)) {
+          window.location.replace("/");
+          return;
+        }
+
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          errBox.classList.add("hidden");
+
+          const email = document.getElementById("email").value.trim().toLowerCase();
+          const password = document.getElementById("password").value;
+
+          if (!email || !password) {
+            showErr("Please enter both your admin email and password.");
+            return;
+          }
+
+          if (cfg.ADMIN_EMAIL && email !== cfg.ADMIN_EMAIL) {
+            showErr("Access denied: this email is not authorized as Cosmo Explorer admin.");
+            return;
+          }
+
+          btn.disabled = true;
+          btn.textContent = "Verifying...";
+
+          const { data: signData, error } = await client.auth.signInWithPassword({ email, password });
+          if (error || !signData?.session) {
+            btn.disabled = false;
+            btn.textContent = "Sign In to Admin Portal";
+            showErr(error?.message || "Invalid login credentials.");
+            return;
+          }
+
+          if (!window.CosmoAdmin.isAllowedAdmin(signData.user, cfg)) {
+            await client.auth.signOut();
+            btn.disabled = false;
+            btn.textContent = "Sign In to Admin Portal";
+            showErr("Access denied: unauthorized account.");
+            return;
+          }
+
+          window.location.replace("/");
+        });
+      } catch (err) {
+        showErr(err.message || "Could not initialize admin login.");
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Create / Edit Post — Cosmo Explorer Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin.css" />
+</head>
+<body>
+  <div class="cosmos-backdrop" aria-hidden="true">
+    <div class="nebula nebula-purple"></div>
+    <div class="nebula nebula-blue"></div>
+    <div class="nebula nebula-orange"></div>
+  </div>
+
+  <header class="admin-nav">
+    <div class="container admin-nav-inner">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <a href="/" class="btn btn-glass btn-sm">&larr; Dashboard</a>
+        <span class="brand"><span class="brand-text" id="editor-heading">Create Post</span></span>
+      </div>
+      <div class="nav-actions">
+        <button id="preview-btn" type="button" class="btn btn-glass btn-sm">Live Preview</button>
+        <button id="save-draft-btn" type="button" class="btn btn-glass btn-sm">Save Draft</button>
+        <button id="publish-btn" type="button" class="btn btn-primary btn-sm">Publish Live 🚀</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="editor-main" class="container main-pad hidden">
+    <div id="editor-alert" class="alert alert-error hidden"></div>
+
+    <div class="editor-layout">
+      <!-- Left Main Column -->
+      <section class="panel">
+        <div class="form-row-2">
+          <div class="field">
+            <label for="post-type">Post Type</label>
+            <select id="post-type" class="select">
+              <option value="news">News (/news)</option>
+              <option value="discussion">Discussion Post (/discussions)</option>
+              <option value="paper">Research Paper Summary (/papers)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="post-status">Status</label>
+            <select id="post-status" class="select">
+              <option value="draft">Draft</option>
+              <option value="published">Published</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="post-title">Title</label>
+          <div style="display:flex;gap:8px;">
+            <input id="post-title" class="input" type="text" placeholder="e.g. James Webb Spots Water Vapor on Distant Exoplanet 🌌" />
+            <button id="title-emoji-btn" type="button" class="tb-btn" title="Insert emoji in title">😊</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="post-slug">Slug (auto-generated)</label>
+          <input id="post-slug" class="input" type="text" placeholder="james-webb-spots-water-vapor" />
+        </div>
+
+        <div class="field">
+          <label for="post-summary">Short Summary</label>
+          <textarea id="post-summary" class="textarea" rows="3" placeholder="2-line summary shown on cards and in WhatsApp share messages..."></textarea>
+        </div>
+
+        <!-- Research Paper Extra Fields -->
+        <div id="paper-extra-fields" class="panel hidden" style="margin-bottom:16px; background:rgba(249,115,22,0.06); border-color:rgba(249,115,22,0.35);">
+          <h3 style="font-size:1.05rem; margin-bottom:12px;">📄 Research Paper Metadata</h3>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="paper-authors">Authors</label>
+              <input id="paper-authors" class="input" type="text" placeholder="e.g. A. Sharma, K. Patel et al." />
+            </div>
+            <div class="field">
+              <label for="paper-journal">Journal / Source</label>
+              <input id="paper-journal" class="input" type="text" placeholder="e.g. Nature Astronomy / arXiv" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="paper-link">Original Paper Link</label>
+            <input id="paper-link" class="input" type="url" placeholder="https://arxiv.org/abs/..." />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="paper-pdf-input">Attach Original PDF File</label>
+            <input id="paper-pdf-input" class="input" type="file" accept=".pdf,application/pdf" />
+          </div>
+        </div>
+
+        <!-- Rich Content Editor -->
+        <div class="field" style="margin-bottom:0;">
+          <label for="post-content">Full Content Editor (Markdown supported)</label>
+          <div class="editor-toolbar" role="toolbar" aria-label="Formatting toolbar">
+            <button type="button" class="tb-btn" data-fmt="bold" title="Bold"><strong>B</strong></button>
+            <button type="button" class="tb-btn" data-fmt="italic" title="Italic"><em>I</em></button>
+            <button type="button" class="tb-btn" data-fmt="h2" title="Heading 2">H2</button>
+            <button type="button" class="tb-btn" data-fmt="h3" title="Heading 3">H3</button>
+            <button type="button" class="tb-btn" data-fmt="list" title="Bullet List">• List</button>
+            <button type="button" class="tb-btn" data-fmt="quote" title="Quote">&ldquo; Quote</button>
+            <button type="button" class="tb-btn" data-fmt="link" title="Insert Link">🔗 Link</button>
+            <button type="button" class="tb-btn" data-fmt="code" title="Code Block">&lt;/&gt; Code</button>
+            <button type="button" class="tb-btn" id="content-emoji-btn" title="Emoji Picker">😊 Emoji</button>
+            <button type="button" class="tb-btn" id="insert-image-btn" title="Upload & Insert Image">🖼 Image</button>
+            <button type="button" class="tb-btn" id="attach-file-btn" title="Upload File (PDF, DOC, etc.)">📎 Attach File</button>
+          </div>
+          <div id="emoji-popover" class="emoji-popover hidden"></div>
+          <textarea id="post-content" class="textarea editor-content-area" placeholder="Write your full Cosmo Explorer article here... Drag & drop images directly onto the box below!"></textarea>
+
+          <input id="inline-image-input" type="file" accept="image/*" class="hidden" />
+          <input id="attachment-input" type="file" accept=".pdf,.doc,.docx,.txt,.csv,.zip,.png,.jpg,.jpeg,.webp" class="hidden" />
+
+          <div id="content-dropzone" class="dropzone">
+            Drag &amp; drop images or PDF/DOC files here to upload to Supabase Storage and insert into your post
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar -->
+      <aside style="display:grid;gap:18px;">
+        <div class="panel">
+          <h3 style="font-size:1.05rem; margin-bottom:12px;">Cover Image</h3>
+          <div class="field">
+            <label for="post-cover-url">Cover Image URL</label>
+            <input id="post-cover-url" class="input" type="url" placeholder="https://... or upload below" />
+          </div>
+          <input id="cover-file-input" type="file" accept="image/*" class="input" />
+          <img id="cover-preview" class="cover-preview hidden" alt="Cover preview" />
+        </div>
+
+        <div class="panel">
+          <h3 style="font-size:1.05rem; margin-bottom:12px;">Tags</h3>
+          <div class="field" style="margin-bottom:0;">
+            <label for="post-tags">Comma-separated tags</label>
+            <input id="post-tags" class="input" type="text" placeholder="NASA, JamesWebb, BlackHole" />
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="font-size:1.05rem; margin-bottom:8px;">Attached Files</h3>
+          <p style="margin:0; font-size:0.8rem; color:var(--text-muted);">Uploaded PDFs, DOCs, and downloadable resources linked in this post.</p>
+          <div id="attachments-list" class="attachment-list">
+            <div class="empty-state" style="padding:14px;">No attachments yet.</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Live Preview Modal -->
+  <div id="preview-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="preview-modal"></div>
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" data-close="preview-modal" aria-label="Close preview">&times;</button>
+      <div id="preview-body" class="preview-article"></div>
+    </div>
+  </div>
+
+  <!-- Publish Success Modal -->
+  <div id="success-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="success-modal"></div>
+    <div class="modal-dialog" style="max-width:560px; text-align:center;">
+      <button type="button" class="modal-close" data-close="success-modal" aria-label="Close">&times;</button>
+      <div style="font-size:3rem; margin-bottom:8px;">🚀</div>
+      <h2 style="font-size:1.65rem; margin-bottom:8px;">Published Live to Cosmo Explorer!</h2>
+      <p id="success-summary" style="color:var(--text-secondary); margin:0;"></p>
+      <div class="success-actions" style="justify-content:center;">
+        <a id="success-view-btn" href="#" target="_blank" rel="noopener" class="btn btn-primary">View on Website</a>
+        <button id="success-copy-btn" type="button" class="btn btn-glass">Copy Link</button>
+        <a id="success-wa-btn" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp">Share to WhatsApp</a>
+      </div>
+      <div style="margin-top:20px;">
+        <a href="/" class="btn btn-glass btn-sm">&larr; Back to Dashboard</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/admin-config.js"></script>
+  <script src="/admin-auth.js"></script>
+  <script src="/admin-editor.js"></script>
+</body>
+</html>
