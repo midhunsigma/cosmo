@@ -118,14 +118,14 @@ export default async function handler(req, res) {
         ]
       }
     ];
-
-    const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-        geminiKey
-      )}`,
+        const geminiRes = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": geminiKey
+        },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
           contents,
@@ -141,10 +141,13 @@ export default async function handler(req, res) {
     }
 
     if (!geminiRes.ok) {
+      const errJson = await geminiRes.json().catch(() => ({}));
+      const detail = errJson?.error?.message || `HTTP ${geminiRes.status}`;
       return res.status(502).json({
-        error: "Houston, we had a tiny signal glitch. Please try asking again in a moment!"
+        error: `Gemini error (${geminiRes.status}): ${detail}`
       });
     }
+   
 
     const geminiData = await geminiRes.json();
     const reply =
