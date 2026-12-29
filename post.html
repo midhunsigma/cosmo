@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post — Cosmo Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="cosmos-backdrop" aria-hidden="true">
+    <div class="nebula nebula-purple"></div>
+    <div class="nebula nebula-blue"></div>
+    <div class="nebula nebula-orange"></div>
+  </div>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="brand"><span class="brand-icon">🪐</span><span class="brand-text">COSMO EXPLORER</span></a>
+      <nav class="nav-links">
+        <a href="/" class="nav-link">Home</a>
+        <a href="/news" class="nav-link">News</a>
+        <a href="/discussions" class="nav-link">Discussions</a>
+        <a href="/papers" class="nav-link">Papers</a>
+      </nav>
+    </div>
+  </header>
+  <main class="section">
+    <div id="post-detail-container" class="container" style="max-width:860px;">
+      <p class="source-note">Loading post...</p>
+    </div>
+  </main>
+  <script src="/posts-client.js"></script>
+  <script>window.CosmoPosts.renderDetailPage();</script>
+</body>
+</html>

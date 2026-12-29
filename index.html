@@ -1,124 +1,961 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow" />
-  <title>Owner Dashboard — Cosmo Explorer Admin</title>
+  <title>Cosmo Explorer — Space News, NASA APOD &amp; Deep Sky Discoveries</title>
+  <meta name="description" content="Explore NASA's Astronomy Picture of the Day, breaking planetary discoveries, black hole research, James Webb observations, and community space discussions." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/admin.css" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Ambient Starfield & Nebula Backdrop -->
   <div class="cosmos-backdrop" aria-hidden="true">
+    <canvas id="starfield-canvas"></canvas>
     <div class="nebula nebula-purple"></div>
     <div class="nebula nebula-blue"></div>
     <div class="nebula nebula-orange"></div>
   </div>
 
-  <header class="admin-nav">
-    <div class="container admin-nav-inner">
-      <a href="/" class="brand">
-        <span aria-hidden="true">🪐</span>
+  <!-- Sticky Top Navbar -->
+  <header class="navbar" id="top-navbar">
+    <div class="container navbar-inner">
+      <a href="#home" class="brand" aria-label="Cosmo Explorer Home">
+        <span class="brand-icon" aria-hidden="true">🪐</span>
         <span class="brand-text">COSMO EXPLORER</span>
-        <span class="owner-pill">Owner Admin</span>
       </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#home" class="nav-link active" data-route="home">Home</a>
+        <a href="#daily-updates" class="nav-link" data-route="daily-updates">Daily News</a>
+        <a href="#todays-stories" class="nav-link" data-route="todays-stories">Today's Stories</a>
+        <a href="#deep-sky" class="nav-link" data-route="deep-sky">Deep Sky</a>
+        <a href="#planets" class="nav-link" data-route="planets">Planets</a>
+        <a href="#black-holes" class="nav-link" data-route="black-holes">Black Holes</a>
+        <a href="#reddit-community" class="nav-link" data-route="reddit-community">Reddit</a>
+        <a href="#nasa-wallpaper" class="nav-link" data-route="nasa-wallpaper">NASA</a>
+      </nav>
+
       <div class="nav-actions">
-        <a id="open-main-site-link" href="https://cosmoexplorer.com" target="_blank" rel="noopener" class="btn btn-glass btn-sm">View Website ↗</a>
-        <span id="admin-email-label" style="font-size:0.8rem;color:var(--text-muted);"></span>
-        <button id="logout-btn" type="button" class="btn btn-glass btn-sm">Logout</button>
+        <div class="search-box" role="search">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Search cosmos..."
+            aria-label="Search stories and posts"
+          />
+          <button type="button" id="search-clear" class="search-clear hidden" aria-label="Clear search">&times;</button>
+        </div>
+
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle dark or light theme" title="Toggle Dark/Light mode">
+          <span class="theme-icon-sun" aria-hidden="true">☀️</span>
+          <span class="theme-icon-moon" aria-hidden="true">🌙</span>
+        </button>
+
+        <button type="button" id="account-nav-btn" class="btn btn-glass btn-sm account-nav-btn" aria-label="Open personal profile and account">
+          <span id="account-nav-avatar" class="account-nav-avatar" aria-hidden="true">🧑‍🚀</span>
+          <span id="account-nav-label">Sign In</span>
+          <span id="account-unread-dot" class="account-unread-dot hidden" aria-hidden="true"></span>
+        </button>
+
+        <a href="#newsletter" class="btn btn-primary btn-sm subscribe-cta">Daily Briefing</a>
+
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-only" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 6h18M3 12h18M3 18h18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-drawer" class="mobile-drawer hidden" aria-label="Mobile Navigation">
+      <div class="container mobile-drawer-inner">
+        <a href="#home" class="mobile-nav-link" data-route="home">Home</a>
+        <a href="#daily-updates" class="mobile-nav-link" data-route="daily-updates">Daily News</a>
+        <a href="#todays-stories" class="mobile-nav-link" data-route="todays-stories">Today's Stories</a>
+        <a href="#deep-sky" class="mobile-nav-link" data-route="deep-sky">Deep Sky</a>
+        <a href="#planets" class="mobile-nav-link" data-route="planets">Planets</a>
+        <a href="#black-holes" class="mobile-nav-link" data-route="black-holes">Black Holes</a>
+        <a href="#reddit-community" class="mobile-nav-link" data-route="reddit-community">Reddit</a>
+        <a href="#nasa-wallpaper" class="mobile-nav-link" data-route="nasa-wallpaper">NASA</a>
+        <button type="button" id="mobile-account-btn" class="mobile-nav-link mobile-account-btn">🧑‍🚀 My Profile / Sign In</button>
       </div>
     </div>
   </header>
 
-  <main id="dashboard-main" class="container main-pad hidden">
-    <!-- Welcome Hero -->
-    <section class="welcome-hero">
-      <span class="badge badge-published">● Authenticated Owner Session</span>
-      <h1>Welcome Midhun - Cosmo Explorer Owner</h1>
-      <p class="lead">What should we build today on Cosmo Explorer?</p>
-    </section>
+  <main>
+    <!-- 2. HERO SECTION (Home Page) -->
+    <section id="home" class="hero-section page-view" data-page="home">
+      <div class="container">
+        <div id="hero-card" class="hero-card reveal">
+          <!-- Loading Skeleton -->
+          <div id="hero-skeleton" class="hero-skeleton">
+            <div class="skeleton skeleton-pill"></div>
+            <div class="skeleton skeleton-title"></div>
+            <div class="skeleton skeleton-text"></div>
+            <div class="skeleton skeleton-text short"></div>
+            <div class="skeleton-btn-row">
+              <div class="skeleton skeleton-btn"></div>
+              <div class="skeleton skeleton-btn"></div>
+            </div>
+          </div>
 
-    <!-- 3 Big Create Cards -->
-    <section class="section-block">
-      <h2 class="section-heading">What do you want to create?</h2>
-      <div class="create-grid">
-        <a href="/editor?type=news" class="create-card card-news">
-          <div class="create-card-icon" aria-hidden="true">📰</div>
-          <h3>[ + Create News ]</h3>
-          <p>Publish breaking NASA, SpaceX, ISRO, ESA, and astronomy news directly to <code>cosmoexplorer.com/news</code>.</p>
-          <span class="btn btn-primary btn-sm">+ Create News</span>
-        </a>
-
-        <a href="/editor?type=discussion" class="create-card">
-          <div class="create-card-icon" aria-hidden="true">💬</div>
-          <h3>[ + Create Discussion Post ]</h3>
-          <p>Start a deep-sky theory, telescope guide, or community discussion on <code>cosmoexplorer.com/discussions</code>.</p>
-          <span class="btn btn-primary btn-sm">+ Create Discussion Post</span>
-        </a>
-
-        <a href="/editor?type=paper" class="create-card card-paper">
-          <div class="create-card-icon" aria-hidden="true">📄</div>
-          <h3>[ + Create Research Paper Summary ]</h3>
-          <p>Break down peer-reviewed papers with authors, journal link, and PDF download on <code>cosmoexplorer.com/papers</code>.</p>
-          <span class="btn btn-primary btn-sm">+ Create Research Paper Summary</span>
-        </a>
-      </div>
-    </section>
-
-    <!-- Stats Row -->
-    <section class="stats-grid" aria-label="Content Statistics">
-      <div class="stat-card">
-        <strong id="stat-published">0</strong>
-        <span>Total Published</span>
-      </div>
-      <div class="stat-card">
-        <strong id="stat-drafts">0</strong>
-        <span>Drafts</span>
-      </div>
-      <div class="stat-card">
-        <strong id="stat-news">0</strong>
-        <span>News count</span>
-      </div>
-      <div class="stat-card">
-        <strong id="stat-discussions">0</strong>
-        <span>Discussions count</span>
-      </div>
-      <div class="stat-card">
-        <strong id="stat-papers">0</strong>
-        <span>Papers count</span>
-      </div>
-    </section>
-
-    <!-- Recent Drafts & Recent Published Posts -->
-    <section class="lists-grid">
-      <div class="panel">
-        <h2 class="section-heading">
-          <span>Recent Drafts</span>
-          <button id="refresh-posts-btn" type="button" class="btn btn-glass btn-xs">Refresh ↻</button>
-        </h2>
-        <div id="drafts-list">
-          <div class="empty-state">Loading drafts...</div>
+          <!-- Populated Hero Content -->
+          <div id="hero-content" class="hero-content hidden">
+            <div class="hero-media">
+              <img
+                id="hero-img"
+                src="assets/apod-fallback.svg"
+                alt="NASA Astronomy Picture of the Day"
+                loading="lazy"
+              />
+              <div class="hero-scrim" aria-hidden="true"></div>
+            </div>
+            <div class="hero-overlay">
+              <div class="hero-badges">
+                <span class="badge badge-nasa">
+                  <span class="pulse-dot" aria-hidden="true"></span>
+                  Wallpaper of the Day from NASA
+                </span>
+                <span id="hero-date" class="badge badge-date"></span>
+                <span id="hero-status" class="badge badge-status"></span>
+              </div>
+              <h1 id="hero-title" class="hero-title"></h1>
+              <p id="hero-explanation" class="hero-explanation"></p>
+              <div class="hero-actions">
+                <button type="button" id="hero-view-btn" class="btn btn-primary">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                  </svg>
+                  View Full Image
+                </button>
+                <button type="button" id="hero-download-btn" class="btn btn-glass">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+                  </svg>
+                  Download Wallpaper
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
+    </section>
 
-      <div class="panel">
-        <h2 class="section-heading">
-          <span>Recent Published Posts</span>
-        </h2>
-        <div id="published-list">
-          <div class="empty-state">Loading published posts...</div>
+    <!-- 3. HOME ICONS / CATEGORIES ROW -->
+    <section id="categories" class="categories-section page-view" data-page="home" aria-label="Explore Categories">
+      <div class="container">
+        <div class="category-row reveal">
+          <button type="button" class="category-pill" data-route-target="home">
+            <span class="category-circle" aria-hidden="true">🏠</span>
+            <span class="category-label">Home</span>
+          </button>
+          <button type="button" class="category-pill" data-route-target="daily-updates">
+            <span class="category-circle" aria-hidden="true">📡</span>
+            <span class="category-label">Daily News</span>
+          </button>
+          <button type="button" class="category-pill" data-route-target="todays-stories">
+            <span class="category-circle" aria-hidden="true">📰</span>
+            <span class="category-label">Today's Stories</span>
+          </button>
+          <button type="button" class="category-pill" data-route-target="planets">
+            <span class="category-circle" aria-hidden="true">🪐</span>
+            <span class="category-label">Planets</span>
+          </button>
+          <button type="button" class="category-pill" data-route-target="black-holes">
+            <span class="category-circle" aria-hidden="true">🕳️</span>
+            <span class="category-label">Black Holes</span>
+          </button>
+          <button type="button" class="category-pill" data-route-target="nasa-wallpaper">
+            <span class="category-circle" aria-hidden="true">🚀</span>
+            <span class="category-label">NASA Live</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERSONAL MISSION CONTROL & OFFICIAL CHANNELS STRIP -->
+    <section id="mission-strip" class="mission-strip-section page-view" data-page="home" aria-label="Personal Profile and Official Channels">
+      <div class="container">
+        <div class="mission-strip reveal">
+          <div class="mission-profile-summary">
+            <span id="mission-avatar" class="mission-avatar" aria-hidden="true">🧑‍🚀</span>
+            <div>
+              <p id="mission-greeting" class="mission-greeting">Welcome to Cosmo Explorer</p>
+              <p id="mission-subtext" class="mission-subtext">Create a saved profile for personalized Space &amp; Cosmo Explorer daily updates and bookmarks.</p>
+            </div>
+            <div class="mission-profile-cta">
+              <button type="button" id="mission-profile-btn" class="btn btn-primary btn-sm">Sign In / Create Account</button>
+            </div>
+          </div>
+
+          <div class="official-channels-bar" aria-label="Direct Official Channels">
+            <span class="channels-label">Direct Channels:</span>
+            <a
+              href="https://whatsapp.com/channel/0029VbCFef4Jf05WqBvGhC16"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-whatsapp btn-xs"
+              data-community-link="whatsapp"
+            >WhatsApp Channel</a>
+            <a
+              href="https://youtube.com/@cosmoexploreryt?si=hkpdu3wqxEWt880t"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-youtube btn-xs"
+              data-community-link="youtube"
+            >YouTube Channel</a>
+            <a
+              href="https://share.google/KHn0beW6zfC7a3xlj"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-reddit btn-xs"
+              data-community-link="reddit"
+            >Reddit Community</a>
+            <a
+              href="https://t.me/cosmoexplorers"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-telegram btn-xs"
+              data-community-link="telegram"
+            >Telegram</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DAILY UPDATES: SPACE NEWS & COSMO EXPLORER NEWS (Separate Page) -->
+    <section id="daily-updates" class="section updates-section page-view hidden" data-page="daily-updates">
+      <div class="container">
+        <div class="page-breadcrumb">
+          <button type="button" class="btn btn-glass btn-xs" data-route-target="home">&larr; Back to Home</button>
+          <span id="updates-last-refreshed" class="meta-muted">Live Feed</span>
+        </div>
+        <div class="section-header reveal">
+          <div>
+            <span class="section-eyebrow">NASA &bull; Space.com &bull; ESA &bull; r/cosmoexplorers</span>
+            <h2 class="section-title">Daily Space &amp; Cosmo Explorer News</h2>
+          </div>
+          <div class="updates-toolbar">
+            <span id="updates-unread-badge" class="badge badge-live">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              Updated Today
+            </span>
+            <button type="button" id="refresh-updates-btn" class="btn btn-primary btn-xs">Refresh News ↻</button>
+            <button type="button" id="open-notify-settings-btn" class="btn btn-glass btn-xs">🔔 Notification Settings</button>
+          </div>
+        </div>
+
+        <div class="updates-tabs" role="tablist" aria-label="Filter Daily Updates">
+          <button type="button" class="update-tab active" data-update-filter="all" role="tab" aria-selected="true">All Sources</button>
+          <button type="button" class="update-tab" data-update-filter="NASA" role="tab" aria-selected="false">NASA</button>
+          <button type="button" class="update-tab" data-update-filter="Space.com" role="tab" aria-selected="false">Space.com</button>
+          <button type="button" class="update-tab" data-update-filter="ESA" role="tab" aria-selected="false">ESA</button>
+          <button type="button" class="update-tab" data-update-filter="Reddit" role="tab" aria-selected="false">r/cosmoexplorers</button>
+          <button type="button" class="update-tab" data-update-filter="foryou" role="tab" aria-selected="false">✨ For You</button>
+        </div>
+
+        <p id="updates-source-note" class="source-note"></p>
+
+        <!-- Loading Skeletons -->
+        <div id="updates-skeletons" class="updates-grid">
+          <div class="update-card skeleton-card"><div class="skeleton skeleton-pill"></div><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text short"></div></div>
+          <div class="update-card skeleton-card"><div class="skeleton skeleton-pill"></div><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text short"></div></div>
+          <div class="update-card skeleton-card"><div class="skeleton skeleton-pill"></div><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text short"></div></div>
+        </div>
+
+        <div id="updates-grid" class="updates-grid hidden"></div>
+      </div>
+    </section>
+
+    <!-- 4. TODAY'S STORIES SECTION (Separate Page) -->
+    <section id="todays-stories" class="section page-view hidden" data-page="todays-stories">
+      <div class="container">
+        <div class="page-breadcrumb">
+          <button type="button" class="btn btn-glass btn-xs" data-route-target="home">&larr; Back to Home</button>
+        </div>
+        <div class="section-header reveal">
+          <div>
+            <span class="section-eyebrow">Editorial Dispatch</span>
+            <h2 class="section-title">Today's Stories</h2>
+          </div>
+          <div id="active-filter-bar" class="active-filter-bar hidden">
+            <span id="active-filter-label"></span>
+            <button type="button" id="reset-filter-btn" class="btn btn-glass btn-xs">Clear Filter</button>
+          </div>
+        </div>
+
+        <div id="stories-grid" class="stories-grid"></div>
+        <div id="stories-empty" class="empty-state hidden">
+          <p>No stories matched your current search or tag filter.</p>
+          <button type="button" id="empty-reset-btn" class="btn btn-primary btn-sm">Show All Stories</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOME QUICK HIGHLIGHTS (Home Page) -->
+    <section id="home-highlights" class="section page-view" data-page="home" aria-label="Home Highlights">
+      <div class="container">
+        <div class="home-highlights-grid">
+          <div class="highlight-panel reveal">
+            <div class="highlight-head">
+              <div>
+                <span class="section-eyebrow">Live Space Feed</span>
+                <h3>Latest from NASA, Space.com &amp; ESA</h3>
+              </div>
+              <button type="button" class="btn btn-primary btn-xs" data-route-target="daily-updates">Open Daily News &rarr;</button>
+            </div>
+            <div id="home-news-preview" class="home-preview-list"></div>
+          </div>
+
+          <div class="highlight-panel reveal">
+            <div class="highlight-head">
+              <div>
+                <span class="section-eyebrow">Editorial Dispatch</span>
+                <h3>Today's Top Stories</h3>
+              </div>
+              <button type="button" class="btn btn-glass btn-xs" data-route-target="todays-stories">All Today's Stories &rarr;</button>
+            </div>
+            <div id="home-stories-preview" class="home-preview-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COSMIC ATLAS: DEEP SKY, PLANETS & BLACK HOLES (Separate Pages) -->
+    <section class="section atlas-section page-view hidden" data-page="deep-sky planets black-holes" aria-label="Deep Sky, Planets, and Black Holes">
+      <div class="container">
+        <div class="page-breadcrumb">
+          <button type="button" class="btn btn-glass btn-xs" data-route-target="home">&larr; Back to Home</button>
+        </div>
+        <div class="section-header reveal">
+          <div>
+            <span class="section-eyebrow">Cosmic Atlas</span>
+            <h2 class="section-title">Explore Deep Sky, Planets &amp; Black Holes</h2>
+          </div>
+        </div>
+
+        <div class="atlas-grid">
+          <article id="deep-sky" class="atlas-card reveal">
+            <div class="atlas-accent atlas-purple"></div>
+            <span class="atlas-tag">Deep Sky &amp; Galaxies</span>
+            <h3>Milky Way &amp; JWST Deep Fields</h3>
+            <p>Track infrared observations peering 13.4 billion years into cosmic dawn, mapping star-forming nebulae and spiral arms across our home galaxy.</p>
+            <div class="atlas-meta">
+              <span><strong>200B+</strong> Estimated Stars</span>
+              <span><strong>2.5M ly</strong> to Andromeda</span>
+            </div>
+            <button type="button" class="btn btn-glass btn-sm atlas-filter-btn" data-tag="#JamesWebb">Explore #JamesWebb Stories</button>
+          </article>
+
+          <article id="planets" class="atlas-card reveal">
+            <div class="atlas-accent atlas-orange"></div>
+            <span class="atlas-tag">Planets &amp; Moons</span>
+            <h3>Solar System &amp; Ocean Worlds</h3>
+            <p>From seismic evidence of liquid water reservoirs beneath Mars to Juno's polar cyclone telemetry on Jupiter and lunar laser ranging.</p>
+            <div class="atlas-meta">
+              <span><strong>3.8 cm/yr</strong> Lunar Drift</span>
+              <span><strong>5,700+</strong> Exoplanets</span>
+            </div>
+            <button type="button" class="btn btn-glass btn-sm atlas-filter-btn" data-tag="#Mars">Explore #Mars Stories</button>
+          </article>
+
+          <article id="black-holes" class="atlas-card reveal">
+            <div class="atlas-accent atlas-blue"></div>
+            <span class="atlas-tag">Black Holes &amp; Relativity</span>
+            <h3>Event Horizons &amp; Tidal Disruptions</h3>
+            <p>Witness relativistic jets launched at near-light speed as supermassive black holes shred wandering stars in distant galactic cores.</p>
+            <div class="atlas-meta">
+              <span><strong>4.3M M☉</strong> Sgr A* Mass</span>
+              <span><strong>55M ly</strong> to M87*</span>
+            </div>
+            <button type="button" class="btn btn-glass btn-sm atlas-filter-btn" data-tag="#BlackHole">Explore #BlackHole Stories</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. REDDIT POSTS SECTION (Separate Page) -->
+    <section id="reddit-community" class="section page-view hidden" data-page="reddit-community">
+      <div class="container">
+        <div class="page-breadcrumb">
+          <button type="button" class="btn btn-glass btn-xs" data-route-target="home">&larr; Back to Home</button>
+          <button type="button" id="refresh-reddit-btn" class="btn btn-glass btn-xs">Refresh r/cosmoexplorers ↻</button>
+        </div>
+        <div class="section-header reveal">
+          <div>
+            <span class="section-eyebrow">From Our Community</span>
+            <h2 class="section-title">Trending on r/<span id="reddit-sub-title">cosmoexplorers</span></h2>
+          </div>
+          <div class="community-actions">
+            <a
+              id="whatsapp-community-btn"
+              href="https://whatsapp.com/channel/0029VbCFef4Jf05WqBvGhC16"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-whatsapp"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.07c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.9 2.16.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.07 1.31 2.36 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.14.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.38z"/>
+              </svg>
+              WhatsApp Channel
+            </a>
+            <a
+              id="telegram-community-btn"
+              href="https://t.me/cosmoexplorers"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-telegram"
+            >
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+                <path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/>
+              </svg>
+              Telegram
+            </a>
+            <a
+              id="youtube-community-btn"
+              href="https://youtube.com/@cosmoexploreryt?si=hkpdu3wqxEWt880t"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-youtube"
+            >
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+                <path d="M23.5 6.2a3.01 3.01 0 0 0-2.12-2.13C19.5 3.56 12 3.56 12 3.56s-7.5 0-9.38.51A3.01 3.01 0 0 0 .5 6.2C0 8.08 0 12 0 12s0 3.92.5 5.8a3.01 3.01 0 0 0 2.12 2.13c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.01 3.01 0 0 0 2.12-2.13c.5-1.88.5-5.8.5-5.8s0-3.92-.5-5.8zM9.6 15.6V8.4l6.27 3.6-6.27 3.6z"/>
+              </svg>
+              YouTube Channel
+            </a>
+            <a
+              id="join-reddit-btn"
+              href="https://share.google/KHn0beW6zfC7a3xlj"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-reddit"
+            >
+              Join Reddit Community
+            </a>
+          </div>
+        </div>
+
+        <p id="reddit-source-note" class="source-note"></p>
+
+        <!-- Reddit Loading Skeletons -->
+        <div id="reddit-skeletons" class="reddit-grid">
+          <div class="reddit-card skeleton-card"><div class="skeleton skeleton-thumb"></div><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div></div>
+          <div class="reddit-card skeleton-card"><div class="skeleton skeleton-thumb"></div><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div></div>
+          <div class="reddit-card skeleton-card"><div class="skeleton skeleton-thumb"></div><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div></div>
+          <div class="reddit-card skeleton-card"><div class="skeleton skeleton-thumb"></div><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div></div>
+          <div class="reddit-card skeleton-card"><div class="skeleton skeleton-thumb"></div><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div></div>
+          <div class="reddit-card skeleton-card"><div class="skeleton skeleton-thumb"></div><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div></div>
+        </div>
+
+        <div id="reddit-grid" class="reddit-grid hidden"></div>
+      </div>
+    </section>
+
+    <!-- 6. WALLPAPER OF THE DAY - NASA SECTION (Separate Page) -->
+    <section id="nasa-wallpaper" class="section nasa-section page-view hidden" data-page="nasa-wallpaper">
+      <div class="container">
+        <div class="page-breadcrumb">
+          <button type="button" class="btn btn-glass btn-xs" data-route-target="home">&larr; Back to Home</button>
+        </div>
+        <div class="section-header reveal">
+          <div>
+            <span class="section-eyebrow">NASA Astronomy Picture of the Day</span>
+            <h2 class="section-title">NASA Wallpaper of the Day</h2>
+          </div>
+          <span class="badge badge-live">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            NASA Live Feed
+          </span>
+        </div>
+
+        <!-- Loading Skeleton -->
+        <div id="wallpaper-skeleton" class="wallpaper-panel">
+          <div class="skeleton wallpaper-skeleton-img"></div>
+          <div class="wallpaper-skeleton-info">
+            <div class="skeleton skeleton-pill"></div>
+            <div class="skeleton skeleton-title"></div>
+            <div class="skeleton skeleton-text"></div>
+            <div class="skeleton skeleton-text"></div>
+            <div class="skeleton skeleton-text short"></div>
+          </div>
+        </div>
+
+        <!-- Populated Wallpaper Panel -->
+        <div id="wallpaper-panel" class="wallpaper-panel hidden reveal">
+          <div class="wallpaper-stage">
+            <img
+              id="wallpaper-img"
+              src="assets/apod-fallback.svg"
+              alt="NASA Wallpaper of the Day"
+              loading="lazy"
+            />
+          </div>
+          <div class="wallpaper-details">
+            <div class="wallpaper-meta-row">
+              <span id="wallpaper-date" class="badge badge-date"></span>
+              <span id="wallpaper-copyright" class="wallpaper-credit"></span>
+            </div>
+            <h3 id="wallpaper-title" class="wallpaper-title"></h3>
+            <p id="wallpaper-explanation" class="wallpaper-explanation"></p>
+
+            <div class="wallpaper-actions">
+              <button type="button" id="wp-download-btn" class="btn btn-primary">Download 4K</button>
+              <button type="button" id="wp-set-btn" class="btn btn-glass">Set as Wallpaper</button>
+              <button type="button" id="wp-save-btn" class="btn btn-glass">☆ Save to Profile</button>
+              <button type="button" id="wp-share-btn" class="btn btn-glass">Share</button>
+              <button type="button" id="wp-copy-btn" class="btn btn-glass">Copy Link</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Previous 3 Days Thumbnails -->
+        <div class="previous-days-wrap reveal">
+          <h3 class="previous-days-heading">Previous 3 Days Archive</h3>
+          <div id="previous-days-grid" class="previous-days-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. OTHER SECTIONS: DID YOU KNOW (365 FACTS), TRENDING TAGS, NEWSLETTER -->
+    <section class="section extras-section page-view" data-page="home about">
+      <div class="container extras-grid">
+        <!-- Did You Know 365-Day Fact Box -->
+        <div id="did-you-know" class="did-you-know-card reveal">
+          <div class="dyk-header">
+            <span class="badge badge-nasa">✨ Fact of the Day &bull; <span id="dyk-category-badge">Planets</span></span>
+            <div class="dyk-controls">
+              <span id="dyk-counter" class="dyk-counter">Day 1 / 365</span>
+              <button type="button" id="dyk-seen-btn" class="btn btn-glass btn-xs">I already saw this</button>
+              <button type="button" id="dyk-next-btn" class="btn btn-glass btn-xs">Next &rarr;</button>
+            </div>
+          </div>
+
+          <div id="dyk-categories" class="dyk-categories" aria-label="Fact Categories">
+            <button type="button" class="dyk-cat-pill active" data-fact-cat="All">All</button>
+            <button type="button" class="dyk-cat-pill" data-fact-cat="Planets">Planets</button>
+            <button type="button" class="dyk-cat-pill" data-fact-cat="Moon">Moon</button>
+            <button type="button" class="dyk-cat-pill" data-fact-cat="Black Holes">Black Holes</button>
+            <button type="button" class="dyk-cat-pill" data-fact-cat="Stars">Stars</button>
+            <button type="button" class="dyk-cat-pill" data-fact-cat="ISRO/NASA">ISRO/NASA</button>
+            <button type="button" class="dyk-cat-pill" data-fact-cat="Mysteries">Mysteries</button>
+          </div>
+
+          <blockquote id="dyk-fact" class="dyk-fact"></blockquote>
+          <p id="dyk-source" class="dyk-source"></p>
+
+          <!-- Real Data: Today's NASA APOD Photo + 1-Line Explanation -->
+          <div id="dyk-apod-strip" class="dyk-apod-strip">
+            <img id="dyk-apod-img" src="assets/apod-fallback.svg" alt="Today's NASA APOD" loading="lazy" />
+            <div>
+              <span class="dyk-apod-label">NASA Photo of Today</span>
+              <strong id="dyk-apod-title">Loading today's NASA sky photo...</strong>
+              <p id="dyk-apod-line"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Newsletter + Trending Tags -->
+        <div class="newsletter-stack">
+          <div id="newsletter" class="newsletter-card reveal">
+            <span class="section-eyebrow">Daily Briefing</span>
+            <h3>Get Cosmic Updates Daily</h3>
+            <p>Receive NASA's Image of the Day, breaking James Webb discoveries, and night-sky alerts right in your inbox.</p>
+            <form id="newsletter-form" class="newsletter-form" novalidate>
+              <input
+                type="email"
+                id="newsletter-email"
+                placeholder="astronaut@cosmos.org"
+                aria-label="Email address for Cosmic Updates"
+                required
+              />
+              <button type="submit" class="btn btn-primary">Subscribe</button>
+            </form>
+            <p id="newsletter-feedback" class="newsletter-feedback" role="status" aria-live="polite"></p>
+            <div class="community-connect-strip">
+              <span class="connect-label">Connect directly with our channels:</span>
+              <div class="connect-buttons">
+                <a
+                  href="https://whatsapp.com/channel/0029VbCFef4Jf05WqBvGhC16"
+                  target="_blank"
+                  rel="noopener"
+                  class="btn btn-whatsapp btn-sm"
+                  data-community-link="whatsapp"
+                >
+                  WhatsApp Channel
+                </a>
+                <a
+                  href="https://t.me/cosmoexplorers"
+                  target="_blank"
+                  rel="noopener"
+                  class="btn btn-telegram btn-sm"
+                  data-community-link="telegram"
+                >
+                  Telegram
+                </a>
+                <a
+                  href="https://youtube.com/@cosmoexploreryt?si=hkpdu3wqxEWt880t"
+                  target="_blank"
+                  rel="noopener"
+                  class="btn btn-youtube btn-sm"
+                  data-community-link="youtube"
+                >
+                  YouTube Channel
+                </a>
+                <a
+                  href="https://share.google/KHn0beW6zfC7a3xlj"
+                  target="_blank"
+                  rel="noopener"
+                  class="btn btn-reddit btn-sm"
+                  data-community-link="reddit"
+                >
+                  Reddit Community
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div id="trending-tags" class="tags-card reveal">
+            <h4>Trending Tags</h4>
+            <div class="tags-list">
+              <button type="button" class="tag-pill" data-tag="#MilkyWay">#MilkyWay</button>
+              <button type="button" class="tag-pill" data-tag="#BlackHole">#BlackHole</button>
+              <button type="button" class="tag-pill" data-tag="#NASA">#NASA</button>
+              <button type="button" class="tag-pill" data-tag="#JamesWebb">#JamesWebb</button>
+              <button type="button" class="tag-pill" data-tag="#Mars">#Mars</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <div id="toast" class="toast hidden" role="status"></div>
+  <!-- 8. FOOTER -->
+  <footer id="about" class="footer">
+    <div class="container footer-grid">
+      <div class="footer-about">
+        <a href="#home" class="brand">
+          <span class="brand-icon" aria-hidden="true">🪐</span>
+          <span class="brand-text">COSMO EXPLORER</span>
+        </a>
+        <p>
+          Cosmo Explorer brings together NASA live imagery, peer-reviewed planetary science, and a passionate community of stargazers exploring the deepest frontiers of the universe.
+        </p>
+        <p class="footer-reddit-handle">Curated by <span id="footer-username">u/CosmoExplorer</span></p>
+      </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/admin-config.js"></script>
-  <script src="/admin-auth.js"></script>
-  <script src="/admin-dashboard.js"></script>
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#daily-updates">Daily Updates</a></li>
+          <li><a href="#todays-stories">Today's Stories</a></li>
+          <li><a href="#deep-sky">Deep Sky</a></li>
+          <li><a href="#planets">Planets</a></li>
+          <li><a href="#black-holes">Black Holes</a></li>
+          <li><a href="#nasa-wallpaper">NASA Wallpaper</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-social">
+        <h4>Connect</h4>
+        <div class="social-links">
+          <a href="https://whatsapp.com/channel/0029VbCFef4Jf05WqBvGhC16" target="_blank" rel="noopener" class="social-pill social-pill-whatsapp" id="footer-whatsapp-link">WhatsApp Channel</a>
+          <a href="https://t.me/cosmoexplorers" target="_blank" rel="noopener" class="social-pill social-pill-telegram" id="footer-telegram-link">Telegram</a>
+          <a href="https://youtube.com/@cosmoexploreryt?si=hkpdu3wqxEWt880t" target="_blank" rel="noopener" class="social-pill social-pill-youtube" id="footer-youtube-link">YouTube Channel</a>
+          <a href="https://share.google/KHn0beW6zfC7a3xlj" target="_blank" rel="noopener" class="social-pill" id="footer-reddit-link">Reddit Community</a>
+          <a href="https://instagram.com" target="_blank" rel="noopener" class="social-pill">Instagram</a>
+          <a href="https://x.com" target="_blank" rel="noopener" class="social-pill">X</a>
+          <a href="https://threads.net" target="_blank" rel="noopener" class="social-pill">Threads</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>&copy; 2026 Cosmo Explorer. All rights reserved.</p>
+      <p class="footer-credit">Powered by NASA APOD &amp; Community Astronomy</p>
+    </div>
+  </footer>
+
+  <!-- Full Article Modal -->
+  <div id="article-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-article-title">
+    <div class="modal-backdrop" data-close-modal="article-modal"></div>
+    <div class="modal-dialog article-dialog">
+      <button type="button" class="modal-close" data-close-modal="article-modal" aria-label="Close article">&times;</button>
+      <div class="modal-article-hero">
+        <img id="modal-article-img" src="assets/apod-fallback.svg" alt="" loading="lazy" />
+      </div>
+      <div class="modal-article-body">
+        <div class="modal-article-meta">
+          <span id="modal-article-category" class="story-tag"></span>
+          <span id="modal-article-info" class="meta-muted"></span>
+          <button type="button" id="modal-article-bookmark" class="btn btn-glass btn-xs">☆ Save Story</button>
+        </div>
+        <h2 id="modal-article-title"></h2>
+        <div id="modal-article-content" class="modal-article-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Image Lightbox Modal -->
+  <div id="lightbox-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="modal-backdrop" data-close-modal="lightbox-modal"></div>
+    <div class="modal-dialog lightbox-dialog">
+      <button type="button" class="modal-close" data-close-modal="lightbox-modal" aria-label="Close full image">&times;</button>
+      <img id="lightbox-img" src="assets/apod-fallback.svg" alt="" loading="lazy" />
+      <div class="lightbox-caption">
+        <div>
+          <h3 id="lightbox-title"></h3>
+          <p id="lightbox-date"></p>
+        </div>
+        <button type="button" id="lightbox-download-btn" class="btn btn-primary btn-sm">Download 4K</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Set as Wallpaper Modal -->
+  <div id="wallpaper-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="wp-modal-title">
+    <div class="modal-backdrop" data-close-modal="wallpaper-modal"></div>
+    <div class="modal-dialog wp-dialog">
+      <button type="button" class="modal-close" data-close-modal="wallpaper-modal" aria-label="Close wallpaper guide">&times;</button>
+      <h3 id="wp-modal-title">Set as Wallpaper</h3>
+      <p class="wp-modal-sub">Preview this NASA Astronomy Picture of the Day on your screen or download the full-resolution image for your device.</p>
+      <div class="wp-preview-frame">
+        <img id="wp-modal-img" src="assets/apod-fallback.svg" alt="Wallpaper preview" loading="lazy" />
+      </div>
+      <ol class="wp-steps">
+        <li>Click <strong>Download 4K Image</strong> below to save the high-resolution wallpaper.</li>
+        <li><strong>Windows:</strong> Right-click the downloaded image &rarr; <em>Set as desktop background</em>.</li>
+        <li><strong>macOS / iOS / Android:</strong> Open in Photos &rarr; <em>Use as Wallpaper</em>.</li>
+      </ol>
+      <div class="wp-modal-actions">
+        <button type="button" id="wp-modal-download" class="btn btn-primary">Download 4K Image</button>
+        <button type="button" id="wp-modal-ambient" class="btn btn-glass">Apply as Site Backdrop</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Personal Account & Explorer Profile Modal -->
+  <div id="profile-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="modal-backdrop" data-close-modal="profile-modal"></div>
+    <div class="modal-dialog profile-dialog">
+      <button type="button" class="modal-close" data-close-modal="profile-modal" aria-label="Close profile">&times;</button>
+
+      <!-- Auth View (Sign In / Create Saved Account) -->
+      <div id="auth-view" class="profile-panel">
+        <div class="profile-auth-header">
+          <span class="badge badge-nasa">🪐 Cosmo Explorer Account</span>
+          <h2 id="profile-modal-title">Save Your Personal Explorer Profile</h2>
+          <p class="profile-subtext">Your account is saved locally on your device for instant personalized Space News, Cosmo Explorer updates, and saved bookmarks.</p>
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" data-auth-tab="signup">Create Account</button>
+          <button type="button" class="auth-tab" data-auth-tab="signin">Sign In</button>
+        </div>
+
+        <!-- Sign Up Form -->
+        <form id="signup-form" class="auth-form" novalidate>
+          <div class="form-row-2">
+            <label class="field-group">
+              <span>Display Name</span>
+              <input type="text" id="signup-name" placeholder="e.g. Midhun" required />
+            </label>
+            <label class="field-group">
+              <span>Explorer Handle</span>
+              <input type="text" id="signup-handle" placeholder="e.g. midhun_cosmos" required />
+            </label>
+          </div>
+          <div class="form-row-2">
+            <label class="field-group">
+              <span>Email (for Daily Updates)</span>
+              <input type="email" id="signup-email" placeholder="you@cosmos.org" required />
+            </label>
+            <label class="field-group">
+              <span>Passcode / Password</span>
+              <input type="password" id="signup-password" placeholder="At least 4 characters" minlength="4" required />
+            </label>
+          </div>
+
+          <div class="field-group">
+            <span>Choose Cosmic Avatar</span>
+            <div id="signup-avatar-picker" class="avatar-picker">
+              <button type="button" class="avatar-option active" data-avatar="🧑‍🚀">🧑‍🚀</button>
+              <button type="button" class="avatar-option" data-avatar="🪐">🪐</button>
+              <button type="button" class="avatar-option" data-avatar="🚀">🚀</button>
+              <button type="button" class="avatar-option" data-avatar="🌌">🌌</button>
+              <button type="button" class="avatar-option" data-avatar="🔭">🔭</button>
+              <button type="button" class="avatar-option" data-avatar="☄️">☄️</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span>Favorite Daily Update Topics</span>
+            <div id="signup-topics-picker" class="topic-picker">
+              <button type="button" class="topic-chip active" data-topic="#NASA">#NASA</button>
+              <button type="button" class="topic-chip active" data-topic="#JamesWebb">#JamesWebb</button>
+              <button type="button" class="topic-chip" data-topic="#BlackHole">#BlackHole</button>
+              <button type="button" class="topic-chip" data-topic="#Mars">#Mars</button>
+              <button type="button" class="topic-chip" data-topic="#MilkyWay">#MilkyWay</button>
+              <button type="button" class="topic-chip active" data-topic="#CosmoExplorer">#CosmoExplorer</button>
+            </div>
+          </div>
+
+          <p id="signup-feedback" class="form-feedback" role="status"></p>
+          <button type="submit" class="btn btn-primary btn-full">Create &amp; Save Profile</button>
+        </form>
+
+        <!-- Sign In Form -->
+        <form id="signin-form" class="auth-form hidden" novalidate>
+          <label class="field-group">
+            <span>Email or Explorer Handle</span>
+            <input type="text" id="signin-identifier" placeholder="you@cosmos.org or @handle" required />
+          </label>
+          <label class="field-group">
+            <span>Passcode / Password</span>
+            <input type="password" id="signin-password" placeholder="Enter your password" required />
+          </label>
+          <div id="saved-accounts-quick" class="saved-accounts-quick hidden"></div>
+          <p id="signin-feedback" class="form-feedback" role="status"></p>
+          <button type="submit" class="btn btn-primary btn-full">Sign In to Profile</button>
+        </form>
+      </div>
+
+      <!-- Signed-In Personal Profile Dashboard -->
+      <div id="profile-dashboard" class="profile-panel hidden">
+        <div class="profile-hero-card">
+          <div class="profile-identity">
+            <div id="profile-avatar-display" class="profile-avatar-lg" aria-hidden="true">🧑‍🚀</div>
+            <div>
+              <div class="profile-name-row">
+                <h2 id="profile-display-name">Explorer</h2>
+                <span id="profile-rank-badge" class="badge badge-nasa">Cosmic Pioneer</span>
+              </div>
+              <p id="profile-handle-email" class="profile-meta-line">@handle &bull; email</p>
+              <p id="profile-member-since" class="profile-meta-line">Member since Today</p>
+            </div>
+          </div>
+          <div class="profile-top-actions">
+            <button type="button" id="profile-edit-toggle" class="btn btn-glass btn-xs">Edit Profile</button>
+            <button type="button" id="profile-signout-btn" class="btn btn-glass btn-xs">Sign Out</button>
+          </div>
+        </div>
+
+        <!-- Edit Profile Inline Drawer -->
+        <form id="profile-edit-form" class="profile-edit-form hidden" novalidate>
+          <div class="form-row-2">
+            <label class="field-group">
+              <span>Display Name</span>
+              <input type="text" id="edit-name" required />
+            </label>
+            <label class="field-group">
+              <span>Bio / Space Focus</span>
+              <input type="text" id="edit-bio" placeholder="Deep sky observer & JWST fan" />
+            </label>
+          </div>
+          <div class="field-group">
+            <span>Avatar</span>
+            <div id="edit-avatar-picker" class="avatar-picker">
+              <button type="button" class="avatar-option" data-avatar="🧑‍🚀">🧑‍🚀</button>
+              <button type="button" class="avatar-option" data-avatar="🪐">🪐</button>
+              <button type="button" class="avatar-option" data-avatar="🚀">🚀</button>
+              <button type="button" class="avatar-option" data-avatar="🌌">🌌</button>
+              <button type="button" class="avatar-option" data-avatar="🔭">🔭</button>
+              <button type="button" class="avatar-option" data-avatar="☄️">☄️</button>
+            </div>
+          </div>
+          <div class="profile-edit-actions">
+            <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+            <button type="button" id="edit-cancel-btn" class="btn btn-glass btn-sm">Cancel</button>
+          </div>
+        </form>
+
+        <p id="profile-bio-text" class="profile-bio"></p>
+
+        <div class="profile-stats-grid">
+          <div class="stat-box">
+            <strong id="stat-bookmarks">0</strong>
+            <span>Saved Items</span>
+          </div>
+          <div class="stat-box">
+            <strong id="stat-read">0</strong>
+            <span>Updates Read</span>
+          </div>
+          <div class="stat-box">
+            <strong id="stat-topics">0</strong>
+            <span>Followed Topics</span>
+          </div>
+          <div class="stat-box">
+            <strong id="stat-digest">Daily</strong>
+            <span>Update Mode</span>
+          </div>
+        </div>
+
+        <div class="profile-tabs" role="tablist">
+          <button type="button" class="profile-tab active" data-profile-tab="feed">My Daily Feed</button>
+          <button type="button" class="profile-tab" data-profile-tab="saved">Saved Bookmarks</button>
+          <button type="button" class="profile-tab" data-profile-tab="prefs">Daily Update Settings</button>
+        </div>
+
+        <div id="profile-tab-feed" class="profile-tab-pane"></div>
+        <div id="profile-tab-saved" class="profile-tab-pane hidden"></div>
+        <div id="profile-tab-prefs" class="profile-tab-pane hidden">
+          <div class="prefs-block">
+            <h4>Your Followed Space Topics</h4>
+            <div id="profile-topics-picker" class="topic-picker">
+              <button type="button" class="topic-chip" data-topic="#NASA">#NASA</button>
+              <button type="button" class="topic-chip" data-topic="#JamesWebb">#JamesWebb</button>
+              <button type="button" class="topic-chip" data-topic="#BlackHole">#BlackHole</button>
+              <button type="button" class="topic-chip" data-topic="#Mars">#Mars</button>
+              <button type="button" class="topic-chip" data-topic="#MilkyWay">#MilkyWay</button>
+              <button type="button" class="topic-chip" data-topic="#CosmoExplorer">#CosmoExplorer</button>
+            </div>
+          </div>
+          <div class="prefs-block">
+            <h4>Notification Settings (Default: OFF)</h4>
+            <label class="toggle-row">
+              <input type="checkbox" id="pref-daily-fact-9am" />
+              <span>Daily Fact at 9 AM</span>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="pref-breaking-news" />
+              <span>Breaking Space News Only (Rocket Launch, Big Discovery)</span>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="pref-no-notifications" />
+              <span>No notifications</span>
+            </label>
+            <div class="notify-preview-box">
+              <span class="notify-preview-label">Notification Preview</span>
+              <p id="notify-preview-text">Tomorrow: Did you know Neptune has winds of 2000 km/h?</p>
+            </div>
+          </div>
+          <div class="prefs-block">
+            <h4>Official Channels</h4>
+            <div class="connect-buttons">
+              <a href="https://whatsapp.com/channel/0029VbCFef4Jf05WqBvGhC16" target="_blank" rel="noopener" class="btn btn-whatsapp btn-xs" data-community-link="whatsapp">WhatsApp Channel</a>
+              <a href="https://youtube.com/@cosmoexploreryt?si=hkpdu3wqxEWt880t" target="_blank" rel="noopener" class="btn btn-youtube btn-xs" data-community-link="youtube">YouTube Channel</a>
+              <a href="https://share.google/KHn0beW6zfC7a3xlj" target="_blank" rel="noopener" class="btn btn-reddit btn-xs" data-community-link="reddit">Reddit Community</a>
+              <a href="https://t.me/cosmoexplorers" target="_blank" rel="noopener" class="btn btn-telegram btn-xs" data-community-link="telegram">Telegram</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="config.js" defer></script>
+  <script src="facts.js" defer></script>
+  <script src="app.js" defer></script>
 </body>
 </html>
