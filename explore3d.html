@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Universe &amp; Space Lab — Cosmo Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/cosmobot.css" />
+  <style>
+    .lab-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .lab-tab { padding: 8px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: #cbd5e1; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .lab-tab.active { background: linear-gradient(135deg, #7c3aed, #2563eb); color: #fff; border-color: transparent; }
+    .lab-panel { display: none; }
+    .lab-panel.active { display: block; }
+    #solar-canvas-wrap { position: relative; height: 500px; width: 100%; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,0.15); background: #03030c; }
+    .solar-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+    .lab-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+    .lab-card { background: rgba(18, 20, 44, 0.68); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 16px; }
+    .lab-input { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16); background: rgba(5,5,16,0.8); color: #fff; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="cosmos-backdrop" aria-hidden="true">
+    <div class="nebula nebula-purple"></div>
+    <div class="nebula nebula-blue"></div>
+    <div class="nebula nebula-orange"></div>
+  </div>
+
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="brand"><span class="brand-icon">🪐</span><span class="brand-text">COSMO EXPLORER</span></a>
+      <nav class="nav-links">
+        <a href="/" class="nav-link">Home</a>
+        <a href="/news" class="nav-link">News</a>
+        <a href="/discussions" class="nav-link">Discussions</a>
+        <a href="/papers" class="nav-link">Papers</a>
+        <a href="/explore3d" class="nav-link active">3D Universe</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Interactive 3D &amp; Live Space Lab</span>
+          <h1 class="section-title">Explore the Universe in 3D</h1>
+        </div>
+        <a href="/" class="btn btn-glass btn-sm">&larr; Back Home</a>
+      </div>
+
+      <div class="lab-tabs">
+        <button class="lab-tab active" data-tab="solar">3D Solar System</button>
+        <button class="lab-tab" data-tab="calc">Space Calculator</button>
+        <button class="lab-tab" data-tab="iss">Live ISS Tracker</button>
+        <button class="lab-tab" data-tab="quiz">Space Quiz</button>
+      </div>
+
+      <!-- 1. 3D Solar System -->
+      <section id="tab-solar" class="lab-panel active">
+        <div class="solar-controls">
+          <button id="solar-play" class="btn btn-primary btn-sm">Pause</button>
+          <button class="btn btn-glass btn-sm solar-spd" data-spd="1">1x</button>
+          <button class="btn btn-glass btn-sm solar-spd" data-spd="10">10x</button>
+          <button class="btn btn-glass btn-sm solar-spd" data-spd="100">100x</button>
+          <button id="solar-orbits" class="btn btn-glass btn-sm">Toggle Orbits</button>
+          <span id="solar-selected" style="font-size:13px;color:#c4b5fd;margin-left:auto;">Drag to rotate • Scroll to zoom • Click a planet</span>
+        </div>
+        <div id="solar-canvas-wrap"></div>
+      </section>
+
+      <!-- 2. Space Calculator -->
+      <section id="tab-calc" class="lab-panel">
+        <div class="lab-grid" style="margin-bottom:16px;">
+          <div class="lab-card">
+            <label>Your Weight (kg)<input id="calc-weight" class="lab-input" type="number" value="65" min="1" /></label>
+          </div>
+          <div class="lab-card">
+            <label>Your Age (years)<input id="calc-age" class="lab-input" type="number" value="17" min="1" /></label>
+          </div>
+        </div>
+        <div id="calc-results" class="lab-grid"></div>
+      </section>
+
+      <!-- 3. Live ISS Tracker -->
+      <section id="tab-iss" class="lab-panel">
+        <div class="lab-card">
+          <h3 style="margin-top:0;">🛰️ International Space Station — Live Telemetry (Updates every 5s)</h3>
+          <div id="iss-telemetry" class="lab-grid" style="margin-top:12px;">Loading ISS...</div>
+        </div>
+      </section>
+
+      <!-- 4. Space Quiz -->
+      <section id="tab-quiz" class="lab-panel">
+        <div id="quiz-box" class="lab-card"></div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import * as THREE from "https://esm.sh/three@0.170.0";
+    import { OrbitControls } from "https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js";
+
+    // Tabs
+    document.querySelectorAll(".lab-tab").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".lab-tab").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".lab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      };
+    });
+
+    // 3D Solar System
+    const wrap = document.getElementById("solar-canvas-wrap");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(50, wrap.clientWidth / wrap.clientHeight, 0.1, 1000);
+    camera.position.set(0, 32, 58);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+    wrap.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    scene.add(new THREE.AmbientLight(0x475569, 1.4));
+    scene.add(new THREE.PointLight(0xfff3d6, 3, 250, 0.5));
+    const sun = new THREE.Mesh(new THREE.SphereGeometry(4, 32, 32), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+    scene.add(sun);
+
+    const planetsData = [
+      { name: "Mercury", r: 0.7, d: 8, s: 1.6, c: 0xa8a29e, g: 0.38, y: 0.24 },
+      { name: "Venus", r: 1.0, d: 11.5, s: 1.18, c: 0xf59e0b, g: 0.91, y: 0.615 },
+      { name: "Earth", r: 1.1, d: 15.5, s: 1.0, c: 0x3b82f6, g: 1.0, y: 1.0 },
+      { name: "Mars", r: 0.85, d: 20, s: 0.8, c: 0xef4444, g: 0.38, y: 1.88 },
+      { name: "Jupiter", r: 2.3, d: 27, s: 0.43, c: 0xd97706, g: 2.53, y: 11.86 },
+      { name: "Saturn", r: 1.9, d: 35, s: 0.32, c: 0xeab308, g: 1.07, y: 29.45, rings: true },
+      { name: "Uranus", r: 1.4, d: 42.5, s: 0.23, c: 0x22d3ee, g: 0.89, y: 84.01 },
+      { name: "Neptune", r: 1.4, d: 49, s: 0.18, c: 0x3b82f6, g: 1.14, y: 164.8 },
+    ];
+
+    const objs = [];
+    const orbits = [];
+    planetsData.forEach((p, i) => {
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(p.r, 28, 28), new THREE.MeshStandardMaterial({ color: p.c, roughness: 0.65 }));
+      mesh.userData = p;
+      if (p.rings) {
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(p.r * 1.4, p.r * 2.2, 48),
+          new THREE.MeshBasicMaterial({ color: 0xfde68a, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+        );
+        ring.rotation.x = Math.PI / 2.4;
+        mesh.add(ring);
+      }
+      scene.add(mesh);
+      const pts = [];
+      for (let k = 0; k <= 90; k++) {
+        const a = (k / 90) * Math.PI * 2;
+        pts.push(new THREE.Vector3(Math.cos(a) * p.d, 0, Math.sin(a) * p.d));
+      }
+      const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.45 }));
+      scene.add(line);
+      orbits.push(line);
+      objs.push({ p, mesh, a: i * 0.9 });
+    });
+
+    let playing = true, speed = 1, showOrbits = true;
+    document.getElementById("solar-play").onclick = (e) => { playing = !playing; e.target.textContent = playing ? "Pause" : "Play"; };
+    document.querySelectorAll(".solar-spd").forEach((b) => { b.onclick = () => { speed = Number(b.dataset.spd); }; });
+    document.getElementById("solar-orbits").onclick = () => { showOrbits = !showOrbits; orbits.forEach((o) => (o.visible = showOrbits)); };
+
+    const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      const r = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(objs.map((o) => o.mesh));
+      if (hits.length) {
+        const d = hits[0].object.userData;
+        document.getElementById("solar-selected").textContent = `Selected: ${d.name} • Gravity: ${d.g}x Earth • Year: ${d.y} Earth yrs`;
+      }
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      objs.forEach((o) => {
+        if (playing) o.a += 0.004 * o.p.s * speed;
+        o.mesh.position.set(Math.cos(o.a) * o.p.d, 0, Math.sin(o.a) * o.p.d);
+      });
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // Calculator
+    function renderCalc() {
+      const w = Number(document.getElementById("calc-weight").value) || 65;
+      const a = Number(document.getElementById("calc-age").value) || 17;
+      document.getElementById("calc-results").innerHTML = planetsData
+        .filter((p) => p.name !== "Earth")
+        .map((p) => `<div class="lab-card"><strong>${p.name}</strong><p style="margin:6px 0 0;font-size:13px;color:#cbd5e1;">Weight: <strong>${(w * p.g).toFixed(1)} kg</strong><br/>Age: <strong>${(a / p.y).toFixed(2)} yrs</strong></p></div>`)
+        .join("");
+    }
+    document.getElementById("calc-weight").oninput = renderCalc;
+    document.getElementById("calc-age").oninput = renderCalc;
+    renderCalc();
+
+    // ISS Tracker
+    async function loadIss() {
+      try {
+        const d = await (await fetch("https://api.wheretheiss.at/v1/satellites/25544")).json();
+        document.getElementById("iss-telemetry").innerHTML = `
+          <div class="lab-card">Latitude: <strong>${Number(d.latitude).toFixed(2)}°</strong></div>
+          <div class="lab-card">Longitude: <strong>${Number(d.longitude).toFixed(2)}°</strong></div>
+          <div class="lab-card">Speed: <strong>${Math.round(d.velocity).toLocaleString()} km/h</strong></div>
+          <div class="lab-card">Altitude: <strong>${Math.round(d.altitude)} km</strong></div>`;
+      } catch {}
+    }
+    loadIss();
+    setInterval(loadIss, 5000);
+
+    // Quick Quiz
+    const qs = [
+      { q: "Which planet has the fastest winds in our Solar System?", opts: ["Jupiter", "Neptune", "Saturn", "Mars"], a: 1 },
+      { q: "Which country was first to land near the Moon's South Pole?", opts: ["USA", "China", "India", "Russia"], a: 2 },
+      { q: "What is the Milky Way's central supermassive black hole called?", opts: ["M87*", "Sagittarius A*", "Cygnus X-1", "TON 618"], a: 1 },
+    ];
+    let qi = 0, score = 0;
+    function renderQuiz() {
+      const box = document.getElementById("quiz-box");
+      if (qi >= qs.length) {
+        box.innerHTML = `<h3>Quiz Complete! Score: ${score}/${qs.length}</h3><button id="q-retry" class="btn btn-primary btn-sm" style="margin-top:10px;">Play Again</button>`;
+        document.getElementById("q-retry").onclick = () => { qi = 0; score = 0; renderQuiz(); };
+        return;
+      }
+      const cur = qs[qi];
+      box.innerHTML = `<h3>Question ${qi + 1}/${qs.length}</h3><p style="margin:8px 0 12px;">${cur.q}</p><div style="display:grid;gap:8px;">${cur.opts.map((o, idx) => `<button class="btn btn-glass btn-sm q-opt" data-i="${idx}" style="justify-content:flex-start;">${o}</button>`).join("")}</div>`;
+      box.querySelectorAll(".q-opt").forEach((b) => {
+        b.onclick = () => { if (Number(b.dataset.i) === cur.a) score++; qi++; renderQuiz(); };
+      });
+    }
+    renderQuiz();
+  </script>
+  <script src="/cosmobot.js" defer></script>
+</body>
+</html>
