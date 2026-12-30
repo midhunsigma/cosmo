@@ -1,7 +1,9 @@
+
 {
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
+    { "source": "/assets/:file", "destination": "/:file" },
     { "source": "/news", "destination": "/news.html" },
     { "source": "/discussions", "destination": "/discussions.html" },
     { "source": "/papers", "destination": "/papers.html" },
