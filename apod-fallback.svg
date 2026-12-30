@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+  <defs>
+    <radialGradient id="neb1" cx="25%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.75"/>
+      <stop offset="45%" stop-color="#3b82f6" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#050510" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="neb2" cx="72%" cy="55%" r="55%">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.65"/>
+      <stop offset="40%" stop-color="#ec4899" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#050510" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="core" cx="50%" cy="46%" r="28%">
+      <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.95"/>
+      <stop offset="35%" stop-color="#fb923c" stop-opacity="0.55"/>
+      <stop offset="70%" stop-color="#6366f1" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#050510" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050510"/>
+      <stop offset="50%" stop-color="#0b0920"/>
+      <stop offset="100%" stop-color="#050510"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <ellipse cx="480" cy="340" rx="680" ry="380" fill="url(#neb1)" transform="rotate(-18 480 340)"/>
+  <ellipse cx="1100" cy="500" rx="620" ry="340" fill="url(#neb2)" transform="rotate(14 1100 500)"/>
+  <circle cx="800" cy="430" r="320" fill="url(#core)"/>
+  <g fill="#ffffff" opacity="0.85">
+    <circle cx="140" cy="120" r="1.5"/><circle cx="280" cy="240" r="1.2"/><circle cx="420" cy="95" r="2"/>
+    <circle cx="620" cy="180" r="1.4"/><circle cx="760" cy="90" r="1.8"/><circle cx="980" cy="140" r="1.3"/>
+    <circle cx="1180" cy="210" r="2.1"/><circle cx="1420" cy="130" r="1.5"/><circle cx="1480" cy="360" r="1.2"/>
+    <circle cx="1320" cy="680" r="1.8"/><circle cx="1050" cy="760" r="1.4"/><circle cx="720" cy="790" r="1.6"/>
+    <circle cx="490" cy="710" r="1.2"/><circle cx="210" cy="640" r="2.1"/><circle cx="95" cy="460" r="1.3"/>
+    <circle cx="800" cy="430" r="4" fill="#fffbeb"/>
+    <circle cx="570" cy="410" r="2.4" fill="#c4b5fd"/><circle cx="1020" cy="390" r="2.6" fill="#fed7aa"/>
+  </g>
+</svg>

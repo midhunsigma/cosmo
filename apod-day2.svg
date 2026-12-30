@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720">
+  <defs>
+    <radialGradient id="pillar" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.85"/>
+      <stop offset="45%" stop-color="#7c3aed" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#050510" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="720" fill="#050510"/>
+  <circle cx="600" cy="340" r="320" fill="url(#pillar)"/>
+  <path d="M440 720 C460 520 490 360 540 210 C570 280 610 330 620 420 C650 320 690 250 730 180 C770 350 790 540 810 720 Z" fill="#1e102e" opacity="0.9"/>
+  <circle cx="540" cy="200" r="6" fill="#fef08a"/><circle cx="730" cy="175" r="7" fill="#bae6fd"/>
+</svg>

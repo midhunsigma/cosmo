@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720">
+  <defs>
+    <radialGradient id="jup" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="45%" stop-color="#d97706"/>
+      <stop offset="85%" stop-color="#78350f"/>
+      <stop offset="100%" stop-color="#1c0d04"/>
+    </radialGradient>
+    <clipPath id="jclip"><circle cx="600" cy="360" r="235"/></clipPath>
+  </defs>
+  <rect width="1200" height="720" fill="#050510"/>
+  <circle cx="600" cy="360" r="235" fill="url(#jup)"/>
+  <g clip-path="url(#jclip)" opacity="0.72">
+    <rect x="340" y="210" width="520" height="36" fill="#fef3c7"/>
+    <rect x="340" y="275" width="520" height="44" fill="#9a3412"/>
+    <rect x="340" y="345" width="520" height="34" fill="#fed7aa"/>
+    <rect x="340" y="405" width="520" height="48" fill="#7c2d12"/>
+    <ellipse cx="675" cy="422" rx="54" ry="30" fill="#ef4444" stroke="#fca5a5" stroke-width="4"/>
+  </g>
+  <circle cx="240" cy="180" r="2" fill="#fff"/><circle cx="980" cy="220" r="2" fill="#fff"/>
+</svg>

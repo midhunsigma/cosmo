@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720">
+  <defs>
+    <radialGradient id="mars" cx="38%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="50%" stop-color="#c2410c"/>
+      <stop offset="88%" stop-color="#451a03"/>
+      <stop offset="100%" stop-color="#1c0a02"/>
+    </radialGradient>
+    <radialGradient id="oceanGlow" cx="62%" cy="62%" r="45%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.75"/>
+      <stop offset="55%" stop-color="#1d4ed8" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#050510" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="720" fill="#050510"/>
+  <circle cx="600" cy="360" r="245" fill="url(#mars)"/>
+  <path d="M590 220 A160 160 0 0 1 775 435 Q670 435 595 360 Z" fill="url(#oceanGlow)"/>
+  <path d="M610 280 Q685 305 745 385" fill="none" stroke="#7dd3fc" stroke-width="5" stroke-dasharray="10 8" opacity="0.85"/>
+  <circle cx="210" cy="140" r="1.8" fill="#fff"/><circle cx="960" cy="170" r="2.2" fill="#fff"/>
+  <circle cx="1020" cy="540" r="1.6" fill="#fff"/><circle cx="170" cy="560" r="1.5" fill="#fff"/>
+</svg>

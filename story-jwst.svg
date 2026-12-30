@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720">
+  <defs>
+    <radialGradient id="exo" cx="38%" cy="36%" r="62%">
+      <stop offset="0%" stop-color="#67e8f9"/>
+      <stop offset="45%" stop-color="#2563eb"/>
+      <stop offset="85%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#050510"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="55%">
+      <stop offset="65%" stop-color="#38bdf8" stop-opacity="0"/>
+      <stop offset="88%" stop-color="#38bdf8" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#050510" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="720" fill="#050510"/>
+  <circle cx="600" cy="360" r="290" fill="url(#halo)"/>
+  <circle cx="600" cy="360" r="215" fill="url(#exo)"/>
+  <path d="M440 310 Q540 270 670 325 T780 300" fill="none" stroke="#e0f2fe" stroke-width="14" stroke-linecap="round" opacity="0.5"/>
+  <path d="M460 400 Q590 430 730 385" fill="none" stroke="#bae6fd" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
+  <circle cx="930" cy="175" r="28" fill="#fb923c" opacity="0.9"/>
+  <circle cx="930" cy="175" r="55" fill="#fb923c" opacity="0.22"/>
+</svg>
